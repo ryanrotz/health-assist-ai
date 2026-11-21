@@ -24,6 +24,20 @@ def find_open_slots(db_connection, doctor_id):
     return db_connection.execute(query, (doctor_id,)).fetchall()
 
 
+def find_doctors_with_openings(db_connection, search_term):
+    results = []
+    for doctor_id, name, specialty in find_doctors(db_connection, search_term):
+        results.append(
+            {
+                "doctor_id": doctor_id,
+                "name": name,
+                "specialty": specialty,
+                "open_slots": find_open_slots(db_connection, doctor_id),
+            }
+        )
+    return results
+
+
 def book_slot(db_connection, patient_id, slot_id):
     query = """
         INSERT INTO bookings (patient_id, slot_id)
