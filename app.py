@@ -1,10 +1,10 @@
 from datetime import datetime, timezone
-from pathlib import Path
 import sqlite3
 from zoneinfo import ZoneInfo
 
 import streamlit as st
 
+from database import create_demo_database
 from scheduling import book_slot, find_doctors_with_openings
 
 
@@ -17,14 +17,6 @@ def format_appointment_time(starts_at):
     date = local_time.strftime("%m/%d/%Y")
     clock_time = local_time.strftime("%I:%M%p").lstrip("0").lower()
     return f"{date} at {clock_time} {local_time.tzname()}"
-
-
-def create_demo_database():
-    connection = sqlite3.connect(":memory:", check_same_thread=False)
-    project_dir = Path(__file__).resolve().parent
-    for filename in ("schema.sql", "seed.sql"):
-        connection.executescript((project_dir / filename).read_text(encoding="utf-8"))
-    return connection
 
 
 def show_confirmation(connection, patient_id, patient_name, slot_id, doctor_name, starts_at):
@@ -53,7 +45,7 @@ def main():
     st.title("Book an appointment")
     st.caption("Demo with fictional patients and doctors. Times are shown in Pacific time.")
     if "connection" not in st.session_state:
-        st.session_state.connection = create_demo_database()
+        st.session_state.connection = create_demo_database(check_same_thread=False)
     connection = st.session_state.connection
 
     notice = st.session_state.pop("booking_notice", None)

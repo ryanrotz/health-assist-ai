@@ -1,5 +1,3 @@
-BEGIN;
-
 INSERT INTO patients (id, name) VALUES
     (2, 'Morgan Rivera'),
     (3, 'Taylor Brooks');
@@ -22,5 +20,3 @@ INSERT INTO appointment_slots (id, doctor_id, starts_at) VALUES
     (50, 9, datetime('now', 'start of day', '+2 days', '+19 hours'));
 
 INSERT INTO bookings (patient_id, slot_id) VALUES (2, 17);
-
-COMMIT;
