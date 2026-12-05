@@ -34,6 +34,13 @@ class BookingRequest(BaseModel):
     slot_id: int = Field(strict=True, ge=1, le=2**63 - 1)
 
 
+@app.get("/patients")
+def list_patients(request: Request):
+    with closing(connect_api_database(request.app.state.database_path)) as connection:
+        patients = connection.execute("SELECT id, name FROM patients ORDER BY name, id").fetchall()
+    return [{"id": patient_id, "name": name} for patient_id, name in patients]
+
+
 # Names the fields and marks the time as UTC for the open slots returned by the API.
 @app.get("/doctors")
 def search_doctors(search: str, request: Request):
